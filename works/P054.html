@@ -60,6 +60,15 @@
 .related-works{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pitch);padding-bottom:calc(2*var(--pitch));font-size:13px}
 .related-works a{display:flex;align-items:baseline;gap:8px;min-width:0;overflow-wrap:anywhere;padding-block:8px}
 .logo-motion{grid-column:1/-1;margin:0}
+.work-link{display:block;height:100%;text-decoration:none}
+.work .cover > :is(video,iframe,canvas){display:block;width:100%;height:100%;border:0}
+.work .cover > video{pointer-events:none}
+.work-motion{position:absolute;z-index:2;right:4px;bottom:4px;min-width:28px;min-height:28px;padding:4px 6px;border:0;background:#fbfbf6eb;font:11px/1.2 system-ui;color:var(--ink)}
+.work-model-cover{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:1}
+.work.model-ready .work-model-cover{opacity:1;pointer-events:auto}
+.work.model-ready .work-link > .cover{visibility:hidden}
+.model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
+.work.model-ready .model-detail-link{display:block}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -105,7 +114,8 @@
 <div id="content"></div><noscript><p class="wrap">作品を表示するには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
 </div></main>
 <script src="./logo-motion.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P054","number":"005","title":"古墳で暮らす案","period":"2021.09","lead":"古墳の中で暮らすようなイメージを、私的な住宅の提案にしました。","role":"個人で制作した住宅コンペの提案。","note":"古墳の中で暮らすような、住宅のイメージを描いた。\n最終提出資料のカラー断面を、これまで考えてきたことの蓄積として残している。","cover":"i67","asset":"P054-I0001","coverKind":"sheet","placements":{"large":{"x":7,"y":366,"w":26,"h":18,"zoom":1,"px":50,"py":50,"fit":"contain"},"medium":{"x":7,"y":307,"w":18,"h":13,"zoom":1,"px":50,"py":50,"fit":"contain"},"small":{"x":0,"y":244,"w":8,"h":7,"zoom":1,"px":50,"py":50,"fit":"contain"}},"items":[{"image":"i67","label":"カラー断面","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P028","title":"窓辺のぽっけ","number":"006"},{"id":"P002","title":"LAUGH COFFEE：壁塗り","number":"004"}]}],"images":{"i67":"./work-media/i67.webp","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script src="./video-paper.js"></script>
+<script id="payload" type="application/json">{"works":[{"id":"P054","title":"古墳で暮らす案","period":"2021.09","lead":"古墳の中で暮らすようなイメージを、私的な住宅の提案にしました。","role":"個人で制作した住宅コンペの提案。","note":"古墳の中で暮らすような、住宅のイメージを描いた。\n最終提出資料のカラー断面を、これまで考えてきたことの蓄積として残している。","cover":"i67","asset":"P054-I0001","coverKind":"sheet","placements":{"large":{"x":7,"y":366,"w":26,"h":18,"zoom":1,"px":50,"py":50,"fit":"contain"},"medium":{"x":7,"y":307,"w":18,"h":13,"zoom":1,"px":50,"py":50,"fit":"contain"},"small":{"x":0,"y":244,"w":8,"h":7,"zoom":1,"px":50,"py":50,"fit":"contain"}},"items":[{"image":"i67","label":"カラー断面","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P028","title":"窓辺のぽっけ"},{"id":"P002","title":"LAUGH COFFEE：壁塗り"}]}],"images":{"i85":"./work-media/i85.svg","i67":"./work-media/i67.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -217,34 +227,148 @@ function placePublishedTiles() {
     Object.assign(tile.style,{left:startX*pitch+'px',top:startY*pitch+'px',
       width:Math.max(1,endX-startX)*pitch+'px',height:Math.max(1,endY-startY)*pitch+'px'});
     const position=px+'% '+py+'%';
-    Object.assign(tile.querySelector('img').style,{objectFit:fit,objectPosition:position,
-      transformOrigin:position,transform:'scale('+zoom+')'});
+    for (const media of tile.querySelectorAll('.cover > :is(img,video,canvas)')) {
+      Object.assign(media.style,{objectFit:fit,objectPosition:position,
+        transformOrigin:position,transform:'scale('+zoom+')'});
+    }
     lowest=Math.max(lowest,endY,startY+1);
   }
   gallery.style.height=(lowest+3)*pitch+'px';
 }
+let releaseOverview = null;
+
 function overview() {
   const gallery = node('div','works');
-  for(const work of data.works) {
-    const tile = link('',workUrl(work));
-    tile.className='work';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const videos = new Map();
+  const models = new Map();
+
+  function syncVideo(video, state) {
+    const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
+    if (play) video.play().catch(() => {});
+    else video.pause();
+  }
+
+  function syncProjection(frame, state) {
+    if (state.id !== 'P035' || !state.ready) return;
+    frame.contentWindow.postMessage({source:'projection-parent',type:'visibility',visible:state.visible && !document.hidden},location.origin);
+    frame.contentWindow.postMessage({source:'projection-parent',type:'motion',enabled:!motion.matches},location.origin);
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      const state=videos.get(target);
+      if (state) {
+        state.visible=isIntersecting;
+        if (isIntersecting && !state.video.hasAttribute('src')) state.video.src=state.url;
+        syncVideo(state.video,state);
+      } else {
+        const state=models.get(target);
+        if (isIntersecting && !target.hasAttribute('src')) target.src=state.url;
+        state.visible=isIntersecting;
+        syncProjection(target,state);
+      }
+    }
+  }, {threshold:0.08});
+
+  function refreshMotion() {
+    videos.forEach(state=>syncVideo(state.video,state));
+    models.forEach((state,frame)=>syncProjection(frame,state));
+  }
+
+  function modelReady(event) {
+    if (event.origin!==location.origin || event.data?.type!=='ready') return;
+    if (!['portfolio-chair','projection-living'].includes(event.data.source)) return;
+    for (const [frame,state] of models) {
+      if (event.source!==frame.contentWindow) continue;
+      state.ready=true;
+      frame.tabIndex=0;
+      frame.closest('.work').classList.add('model-ready');
+      syncProjection(frame,state);
+      break;
+    }
+  }
+
+  for (const work of data.works) {
+    const tile=node('article','work');
     tile.dataset.work=work.id;
     tile.dataset.asset=work.asset;
-    tile.setAttribute('aria-label',work.number+' '+work.title);
-    tile.addEventListener('click',()=> {
+    const entry=link('',workUrl(work));
+    entry.className='work-link';
+    entry.setAttribute('aria-label',work.title);
+    const savePosition=()=>{
       overviewPosition=scrollY;
-      try { sessionStorage.setItem('portfolio-overview', JSON.stringify({scroll:scrollY,id:work.id})); } catch {}
-    });
-    const cover = node('span','cover');
-    cover.append(image(work.cover,''));
-    const label=node('span','work-title');
-    label.append(node('span','number',work.number),node('span','',work.title));
-    tile.append(cover,label);
+      try { sessionStorage.setItem('portfolio-overview',JSON.stringify({scroll:scrollY,id:work.id})); } catch {}
+    };
+    entry.addEventListener('click',savePosition);
+    const cover=node('span','cover');
+    const title=node('span','work-title');
+    title.append(node('span','',work.title));
+    entry.append(cover,title);
+    tile.append(entry);
+    if (work.coverKind==='video' && work.video) {
+      const video=node('video','media');
+      video.muted=true;
+      video.defaultMuted=true;
+      video.playsInline=true;
+      video.loop=true;
+      video.preload='none';
+      video.poster=data.images[work.cover];
+      video.setAttribute('aria-hidden','true');
+      cover.append(video);
+      const state={video,url:work.video,visible:false,choice:null};
+      videos.set(cover,state);
+      observer.observe(cover);
+      const button=node('button','work-motion');
+      button.type='button';
+      const updateButton=()=>{
+        button.textContent=video.paused?'▶':'Ⅱ';
+        button.setAttribute('aria-label',work.title+(video.paused?'の動画を再生':'の動画を停止'));
+      };
+      button.addEventListener('click',()=>{
+        state.choice=video.paused;
+        syncVideo(video,state);
+      });
+      video.addEventListener('playing',updateButton);
+      video.addEventListener('pause',updateButton);
+      updateButton();
+      tile.append(button);
+    } else {
+      cover.append(image(work.cover,''));
+    }
+    if (work.viewer) {
+      const frame=node('iframe');
+      frame.title=work.viewer[1];
+      frame.tabIndex=-1;
+      const modelCover=node('div','cover work-model-cover');
+      modelCover.append(frame);
+      const detail=link('作品を見る',workUrl(work));
+      detail.className='model-detail-link';
+      detail.setAttribute('aria-label',work.title+'の作品詳細');
+      detail.addEventListener('click',savePosition);
+      tile.append(modelCover,detail);
+      models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
+      observer.observe(frame);
+    }
     gallery.append(tile);
   }
   content.replaceChildren(gallery,footer());
   placePublishedTiles();
+  window.PortfolioVideoPaper?.init();
+  placePublishedTiles();
+  addEventListener('message',modelReady);
+  document.addEventListener('visibilitychange',refreshMotion);
+  motion.addEventListener('change',refreshMotion);
+  releaseOverview=()=>{
+    observer.disconnect();
+    removeEventListener('message',modelReady);
+    document.removeEventListener('visibilitychange',refreshMotion);
+    motion.removeEventListener('change',refreshMotion);
+    window.PortfolioVideoPaper?.teardown();
+    videos.forEach(({video})=>video.pause());
+  };
 }
+
 function drawingMark(text){
   const mark=node('div','mark');
   // Only the arrow decoration is inserted here; the annotation stays plain text.
@@ -266,7 +390,7 @@ function detail(work) {
   const intro=node('header','spread-head');
   const back=link('← 作品一覧','./index.html#works');back.className='back';
   const meta=node('div','meta');
-  meta.append(node('span','number',work.number),node('span','',work.period));
+  meta.append(node('span','',work.period));
   const heading=node('h1','',work.title);
   heading.tabIndex=-1;
   intro.append(back,meta,heading,node('p','',work.lead));
@@ -311,9 +435,7 @@ function detail(work) {
   const nearby=node('nav','related-works');
   nearby.setAttribute('aria-label','前後の作品');
   for (const item of work.nearby) {
-    const entry=link('',workUrl(item));
-    entry.append(node('span','number',item.number),node('span','',item.title));
-    nearby.append(entry);
+    nearby.append(link(item.title,workUrl(item)));
   }
   if (work.id === 'P131' && window.mountPortfolioLogo) {
     const animation=node('figure','logo-motion');
@@ -332,6 +454,8 @@ function detail(work) {
 }
 function route() {
   detailLayoutObserver.disconnect();
+  releaseOverview?.();
+  releaseOverview=null;
   const work=projects.get(document.body.dataset.project || location.hash.slice(1));
   paper.classList.toggle('overview-view',!work);
   if(work) {
@@ -347,7 +471,7 @@ function route() {
           if (saved) { previous=saved.id; overviewPosition=saved.scroll; }
         } catch {}
       }
-      if(previous) content.querySelector('[data-work="'+previous+'"]')?.focus({preventScroll:true});
+      if(previous) content.querySelector('[data-work="'+previous+'"] .work-link')?.focus({preventScroll:true});
       scrollTo(0,overviewPosition);
     });
   }

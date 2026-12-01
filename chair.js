@@ -18,7 +18,7 @@ async function mount(panel){
   directGestures({controls,camera,canvas:renderer.domElement,draw,reset:()=>{controls.reset();draw();},enabled:editable});
   reset.hidden=false;reset.onclick=()=>{controls.reset();draw();};panel.classList.add('model-active');surface.tabIndex=-1;
   renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();controls.enabled=false;panel.dataset.modelReady='error';panel.dispatchEvent(new Event('model:error'));if(status)status.textContent='3Dを再表示するにはページを開き直してください。';});
-  panel.dataset.modelReady='true';if(status)status.textContent=matchMedia('(pointer:coarse)').matches?'二本指で回転・拡大':'ドラッグで回転';resize();panel.dispatchEvent(new Event('model:ready'));
+  panel.dataset.modelReady='true';if(status)status.textContent=matchMedia('(pointer:coarse)').matches?'二本指で回転・拡大':'ドラッグで回転';resize();panel.dispatchEvent(new Event('model:ready'));parent.postMessage({source:'portfolio-chair',type:'ready'},location.origin);
   panel.modelSnapshot=()=>({position:camera.position.toArray(),target:controls.target.toArray(),enabled:controls.enabled,transparent:renderer.getContext().getContextAttributes().alpha});
  }catch(e){panel.dataset.modelReady='error';panel.dispatchEvent(new Event('model:error'));surface.replaceChildren();if(status)status.textContent='3Dを読み込めませんでした。写真をご覧ください。';console.warn('3D viewer:',e.message);}
 }
