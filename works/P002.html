@@ -49,6 +49,8 @@
   background-size:auto;
 }
 .overview-view .mast{height:calc(4*var(--pitch));padding-block:0}
+.mast{position:sticky;top:0;z-index:20;background-color:var(--paper);background-image:linear-gradient(#18294712 1px,transparent 1px),linear-gradient(90deg,#18294712 1px,transparent 1px);background-size:var(--pitch) var(--pitch)}
+.work[data-work="P012"] .model-detail-link{bottom:0;right:0;transform:translateY(100%);width:28px;height:28px;padding:0;text-align:center;font-size:17px;text-decoration:none}
 @container (max-width:660px){.overview-view .mast{height:calc(3*var(--pitch))}}
 .board,.board[data-work]{position:relative;left:var(--board-x,0px);top:var(--board-y,0px);width:var(--board-width,100%);grid-template-columns:repeat(var(--board-cells,12),minmax(0,1fr));column-gap:0;row-gap:calc(2*var(--pitch))}
 .board[data-work] .figure:nth-child(n){margin-top:0}
@@ -71,7 +73,7 @@
 .work.model-ready .model-detail-link{display:block}
 .work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
 .board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
-.logo-story-stage {
+.award-record{scroll-margin-top:calc(5*var(--pitch));max-width:560px;margin-top:calc(2*var(--pitch))}.award-record h2{font-size:18px}.award-record img{display:block;width:min(100%,420px);height:auto;margin:var(--pitch) 0}.award-record a{display:inline-block;font-size:13px;margin-right:1em}.logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
   max-width: 100%;
@@ -117,7 +119,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P002","title":"LAUGH COFFEE：壁塗り","period":"2021.07","lead":"商店街での暮らしをきっかけに、LAUGH COFFEEの漆喰の壁塗りを手伝いました。","role":"LAUGH COFFEEの漆喰塗りの、一部を手伝った。","note":"自分が塗ったのは、本当に一部分。それでも、初めて手伝ったものづくりの一つで、もっといろいろ手伝いたいと思った。\n手を動かすと、ちょっとずつ上達するのがわかる。ここから広がったつながりが今も続いていて、商店街に行けば知り合いがいるのが嬉しい。","cover":"i80","asset":"P002-I0003","coverKind":"photo","placements":{"large":{"x":43,"y":368,"w":12,"h":14,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":35,"y":309,"w":9,"h":10,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":13,"y":246,"w":7,"h":8,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i80","label":"漆喰の壁を塗っているところ","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P054","title":"古墳で暮らす案"},{"id":"P024","title":"望月書店／はるぱん"}]}],"images":{"i85":"./work-media/i85.svg","i80":"./work-media/i80.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P002","title":"LAUGH COFFEE：壁塗り","period":"2021.07","lead":"商店街での暮らしをきっかけに、LAUGH COFFEEの漆喰の壁塗りを手伝いました。","role":"LAUGH COFFEEの漆喰塗りの、一部を手伝った。","note":"自分が塗ったのは、本当に一部分。それでも、初めて手伝ったものづくりの一つで、もっといろいろ手伝いたいと思った。\n手を動かすと、ちょっとずつ上達するのがわかる。ここから広がったつながりが今も続いていて、商店街に行けば知り合いがいるのが嬉しい。","cover":"i80","asset":"P002-I0003","coverKind":"photo","placements":{"large":{"x":43,"y":398,"w":12,"h":14,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":35,"y":333,"w":9,"h":10,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":13,"y":299,"w":7,"h":8,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i80","label":"漆喰の壁を塗っているところ","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P054","title":"古墳で暮らす案"},{"id":"P024","title":"望月書店／はるぱん"}]}],"images":{"i80":"./work-media/i80.webp","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -351,7 +353,7 @@ function overview() {
       frame.tabIndex=-1;
       const modelCover=node('div','cover work-model-cover');
       modelCover.append(frame);
-      const detail=link('作品を見る',workUrl(work));
+      const detail=link(work.id==='P012'?'↗':'作品を見る',workUrl(work));
       detail.className='model-detail-link';
       detail.setAttribute('aria-label',work.title+'の作品詳細');
       detail.addEventListener('click',savePosition);
@@ -405,12 +407,30 @@ function detail(work) {
   const heading=node('h1','',work.title);
   heading.tabIndex=-1;
   intro.append(back,meta,heading,node('p','',work.lead));
+  if(work.id==='P034'){
+    const award=node('section','award-record');
+    award.id='gia-2021';
+    award.tabIndex=-1;
+    award.append(node('h2','','群馬イノベーションアワード2021'),
+      node('p','','「駒形と、ととのう。」で、宗形雅彦がチームを代表して発表。ビジネスプラン部門 大学生・専門学校生の部で入賞しました。'));
+    const photograph='https://www.gi-award.com/archives/2021/img/member_3.jpg';
+    const photo=node('img');
+    photo.src=photograph; photo.alt='群馬イノベーションアワードでの宗形雅彦の受賞写真';
+    const source=link('公式の受賞写真を開く',photograph);
+    award.append(photo,source,link('主催者の受賞記事を読む','https://www.gi-award.com/archives/2021/#:~:text=宗形雅彦さん'));
+    intro.append(award);
+    if(location.hash==='#gia-2021') requestAnimationFrame(()=>award.scrollIntoView({block:'start'}));
+  }
   const board=node('section','board');
   board.dataset.work=work.id;
   board.setAttribute('aria-label','写真・図面・検討の記録');
   work.items.forEach((item,i)=>{
     const fig=node('figure','figure '+item.kind);
     fig.append(image(item.image,item.label),node('figcaption','',item.label));
+    if(work.id==='P032' && i===0){
+      const full=link('原寸の図面を開く',data.images[item.image]);
+      fig.querySelector('figcaption').replaceChildren(full);
+    }
     if(work.annotation?.[0]===i)fig.append(drawingMark(work.annotation[1]));
     board.append(fig);
   });
@@ -420,7 +440,8 @@ function detail(work) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
       frame.loading=work.id==='P035'?'eager':'lazy';
-      fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
+      fig.append(frame);
+      if (work.id!=='P012') fig.append(node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
       video.src=work.video;
