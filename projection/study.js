@@ -166,7 +166,7 @@ async function init(){
  document.querySelector('#snapshot').disabled=false;
  window.__study={ready:true,source:data.source_name,objects:data.objects.length,triangles:data.objects.reduce((n,o)=>n+o.indices.length/3,0),setTime(v){testTime=v;},state:params,
   cameraState:()=>({position:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom,enabled:controls.enabled}),silhouettes:0,sourceHash:data.source_sha256,flow:{source:projection,glazing,route:flowRoute,roomCheckpoints,length:routeLength,projectionOutline,projectionWallLine},inspectFlow,project(p){const v=new THREE.Vector3(...p).project(camera);return{x:(v.x*.5+.5)*stage.clientWidth,y:(-.5*v.y+.5)*stage.clientHeight};}};
- renderer.setAnimationLoop(animate);parent.postMessage({source:'projection-living',type:'ready'},location.origin);
+ animate(performance.now());stage.classList.add('painted');renderer.setAnimationLoop(animate);parent.postMessage({source:'projection-living',type:'ready'},location.origin);
 }
 
 function addProjector(){

@@ -69,6 +69,8 @@
 .work.model-ready .work-link > .cover{visibility:hidden}
 .model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
 .work.model-ready .model-detail-link{display:block}
+.work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
+.board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -115,7 +117,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P034","title":"駒形と、ととのう。","period":"2021","lead":"酒造が並んでいた地域の歴史と、今も残る酒造の熱を、サウナという使い方へつなげる提案です。","role":"三人での共同提案。調査・聞き取り、授業ごとの話し合いを通して検討。群馬イノベーションアワード2021で受賞。","note":"酒造の熱をサウナへ使い直すことや、廃材の利用を組み合わせた提案。まず日本酒を知るところから始めた。\n毎回、チームで密に話して進めた。細かな分担の記憶は曖昧だけれど、みんなの意見があってできた案。実現前の提案として残している。","cover":"i64","asset":"P034-I0018","coverKind":"photo","placements":{"large":{"x":19,"y":315,"w":60,"h":16,"zoom":1,"px":50,"py":50,"fit":"contain"},"medium":{"x":2,"y":258,"w":44,"h":18,"zoom":1,"px":50,"py":50,"fit":"contain"},"small":{"x":0,"y":222,"w":17,"h":6,"zoom":1,"px":50,"py":50,"fit":"contain"}},"items":[{"image":"i64","label":"酒造×サウナ・提案","kind":"drawing"}],"annotation":null,"links":[{"label":"GIA2021の受賞者紹介","url":"https://www.gi-award.com/archives/2021/"}],"nearby":[{"id":"P022","title":"広瀬川コート（中澤庵）"},{"id":"P021","title":"広瀬en側"}]}],"images":{"i85":"./work-media/i85.svg","i64":"./work-media/i64.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P034","title":"駒形と、ととのう。","period":"2021","lead":"酒造が並んでいた地域の歴史と、今も残る酒造の熱を、サウナという使い方へつなげる提案です。","role":"三人での共同提案。調査・聞き取り、授業ごとの話し合いを通して検討。群馬イノベーションアワード2021で受賞。","note":"酒造の熱をサウナへ使い直すことや、廃材の利用を組み合わせた提案。まず日本酒を知るところから始めた。\n毎回、チームで密に話して進めた。細かな分担の記憶は曖昧だけれど、みんなの意見があってできた案。実現前の提案として残している。","cover":"i64","asset":"P034-I0018","coverKind":"photo","placements":{"large":{"x":19,"y":315,"w":60,"h":16,"zoom":1,"px":50,"py":50,"fit":"contain"},"medium":{"x":2,"y":258,"w":44,"h":18,"zoom":1,"px":50,"py":50,"fit":"contain"},"small":{"x":0,"y":222,"w":17,"h":6,"zoom":1,"px":50,"py":50,"fit":"contain"}},"items":[{"image":"i64","label":"酒造×サウナ・提案","kind":"drawing"}],"annotation":null,"links":[{"label":"GIA2021の受賞者紹介","url":"https://www.gi-award.com/archives/2021/"}],"nearby":[{"id":"P022","title":"広瀬川コート（中澤庵）"},{"id":"P021","title":"広瀬en側"}]}],"images":{"i64":"./work-media/i64.svg","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -242,6 +244,13 @@ function overview() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = new Map();
   const models = new Map();
+  const preloadModel = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      if (!target.hasAttribute('src')) target.src=models.get(target).url;
+      preloadModel.unobserve(target);
+    }
+  }, {rootMargin:'500px 0px'});
 
   function syncVideo(video, state) {
     const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
@@ -349,6 +358,7 @@ function overview() {
       tile.append(modelCover,detail);
       models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
       observer.observe(frame);
+      if (work.id==='P035') preloadModel.observe(frame);
     }
     gallery.append(tile);
   }
@@ -361,6 +371,7 @@ function overview() {
   motion.addEventListener('change',refreshMotion);
   releaseOverview=()=>{
     observer.disconnect();
+    preloadModel.disconnect();
     removeEventListener('message',modelReady);
     document.removeEventListener('visibilitychange',refreshMotion);
     motion.removeEventListener('change',refreshMotion);
@@ -408,7 +419,7 @@ function detail(work) {
     if(work.viewer) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
-      frame.loading='lazy';
+      frame.loading=work.id==='P035'?'eager':'lazy';
       fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
@@ -419,7 +430,8 @@ function detail(work) {
       video.poster=data.images[work.cover];
       fig.append(video);
     }
-    board.append(fig);
+    if (work.id==='P035') board.prepend(fig);
+    else board.append(fig);
   }
   const notes=node('div','details-copy');
   notes.append(description('関わったこと',work.role),description('つくる途中と、その後',work.note));

@@ -69,6 +69,8 @@
 .work.model-ready .work-link > .cover{visibility:hidden}
 .model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
 .work.model-ready .model-detail-link{display:block}
+.work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
+.board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -115,7 +117,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P012","title":"アルファベットチェア","period":"2025.09","lead":"ムーナデザインの記号になるものをつくろうと、Mをかたどった椅子を制作しました。","role":"兄との取り組み。デザイン・制作の大部分を担当し、合板は一緒に買いに行った。","note":"ムーナデザインの記号になるものをつくろうと、Mの形を選んだ。合板を貼り合わせて、大きなMにした。\n積層した側面の、寄木のように見える表情も気に入っている。3Dでは形と側面の木目を、写真では実際の置かれ方を見られる。","cover":"i21","asset":"P012-I0066","coverKind":"photo","placements":{"large":{"x":38,"y":103,"w":11,"h":11,"zoom":2.8,"px":50,"py":50,"fit":"cover"},"medium":{"x":25,"y":73,"w":5,"h":5,"zoom":2.8,"px":50,"py":50,"fit":"cover"},"small":{"x":13,"y":80,"w":7,"h":5,"zoom":2.8,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i21","label":"写真","kind":"photo"},{"image":"i22","label":"写真","kind":"photo"},{"image":"i23","label":"写真","kind":"photo"}],"annotation":[0,"合板を貼り合わせた側面の表情が気に入っている。"],"links":[],"nearby":[{"id":"P011","title":"まちなか残響探検記"},{"id":"P027","title":"清香園の内窓"}],"viewer":["./chair.html","アルファベットチェアの3D"]}],"images":{"i21":"./work-media/i21.webp","i85":"./work-media/i85.svg","i22":"./work-media/i22.webp","i23":"./work-media/i23.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P012","title":"アルファベットチェア","period":"2025.09","lead":"ムーナデザインの記号になるものをつくろうと、Mをかたどった椅子を制作しました。","role":"兄との取り組み。デザイン・制作の大部分を担当し、合板は一緒に買いに行った。","note":"ムーナデザインの記号になるものをつくろうと、Mの形を選んだ。合板を貼り合わせて、大きなMにした。\n積層した側面の、寄木のように見える表情も気に入っている。3Dでは形と側面の木目を、写真では実際の置かれ方を見られる。","cover":"i21","asset":"P012-I0066","coverKind":"photo","placements":{"large":{"x":38,"y":103,"w":11,"h":11,"zoom":2.8,"px":50,"py":50,"fit":"cover"},"medium":{"x":25,"y":73,"w":5,"h":5,"zoom":2.8,"px":50,"py":50,"fit":"cover"},"small":{"x":13,"y":80,"w":7,"h":5,"zoom":2.8,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i21","label":"写真","kind":"photo"},{"image":"i22","label":"写真","kind":"photo"},{"image":"i23","label":"写真","kind":"photo"}],"annotation":[0,"合板を貼り合わせた側面の表情が気に入っている。"],"links":[],"nearby":[{"id":"P011","title":"まちなか残響探検記"},{"id":"P027","title":"清香園の内窓"}],"viewer":["./chair.html","アルファベットチェアの3D"]}],"images":{"i23":"./work-media/i23.webp","i85":"./work-media/i85.svg","i21":"./work-media/i21.webp","i22":"./work-media/i22.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -242,6 +244,13 @@ function overview() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = new Map();
   const models = new Map();
+  const preloadModel = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      if (!target.hasAttribute('src')) target.src=models.get(target).url;
+      preloadModel.unobserve(target);
+    }
+  }, {rootMargin:'500px 0px'});
 
   function syncVideo(video, state) {
     const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
@@ -349,6 +358,7 @@ function overview() {
       tile.append(modelCover,detail);
       models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
       observer.observe(frame);
+      if (work.id==='P035') preloadModel.observe(frame);
     }
     gallery.append(tile);
   }
@@ -361,6 +371,7 @@ function overview() {
   motion.addEventListener('change',refreshMotion);
   releaseOverview=()=>{
     observer.disconnect();
+    preloadModel.disconnect();
     removeEventListener('message',modelReady);
     document.removeEventListener('visibilitychange',refreshMotion);
     motion.removeEventListener('change',refreshMotion);
@@ -408,7 +419,7 @@ function detail(work) {
     if(work.viewer) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
-      frame.loading='lazy';
+      frame.loading=work.id==='P035'?'eager':'lazy';
       fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
@@ -419,7 +430,8 @@ function detail(work) {
       video.poster=data.images[work.cover];
       fig.append(video);
     }
-    board.append(fig);
+    if (work.id==='P035') board.prepend(fig);
+    else board.append(fig);
   }
   const notes=node('div','details-copy');
   notes.append(description('関わったこと',work.role),description('つくる途中と、その後',work.note));

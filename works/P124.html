@@ -69,6 +69,8 @@
 .work.model-ready .work-link > .cover{visibility:hidden}
 .model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
 .work.model-ready .model-detail-link{display:block}
+.work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
+.board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -115,7 +117,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P124","title":"存在感","period":"2026.09","lead":"椅子と缶、柵の部材を組み合わせた、ゲンちゃんとの作品です。","role":"主な制作：ゲンちゃん。自分は意見・案出しや、椅子に缶を置くなどで関わった。","note":"椅子と缶、柵の部材の組み合わせ。人が一緒に写っていると、ものの置かれ方や、見る人との距離が気になってくる。\n見た人が仕組みに疑問を持っていたことも、面白かった。","cover":"i4","asset":"P124-IP013","coverKind":"photo","placements":{"large":{"x":47,"y":5,"w":27,"h":19,"zoom":1,"px":50,"py":100,"fit":"cover"},"medium":{"x":22,"y":5,"w":9,"h":6,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":5,"y":18,"w":13,"h":9,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i4","label":"ゲンちゃん主体の共同制作","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P123","title":"スダレノマド"},{"id":"P130","title":"あいたい"}]}],"images":{"i85":"./work-media/i85.svg","i4":"./work-media/i4.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P124","title":"存在感","period":"2026.09","lead":"椅子と缶、柵の部材を組み合わせた、ゲンちゃんとの作品です。","role":"主な制作：ゲンちゃん。自分は意見・案出しや、椅子に缶を置くなどで関わった。","note":"椅子と缶、柵の部材の組み合わせ。人が一緒に写っていると、ものの置かれ方や、見る人との距離が気になってくる。\n見た人が仕組みに疑問を持っていたことも、面白かった。","cover":"i4","asset":"P124-IP013","coverKind":"photo","placements":{"large":{"x":47,"y":5,"w":27,"h":19,"zoom":1,"px":50,"py":100,"fit":"cover"},"medium":{"x":22,"y":5,"w":9,"h":6,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":5,"y":18,"w":13,"h":9,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i4","label":"ゲンちゃん主体の共同制作","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P123","title":"スダレノマド"},{"id":"P130","title":"あいたい"}]}],"images":{"i4":"./work-media/i4.webp","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -242,6 +244,13 @@ function overview() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = new Map();
   const models = new Map();
+  const preloadModel = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      if (!target.hasAttribute('src')) target.src=models.get(target).url;
+      preloadModel.unobserve(target);
+    }
+  }, {rootMargin:'500px 0px'});
 
   function syncVideo(video, state) {
     const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
@@ -349,6 +358,7 @@ function overview() {
       tile.append(modelCover,detail);
       models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
       observer.observe(frame);
+      if (work.id==='P035') preloadModel.observe(frame);
     }
     gallery.append(tile);
   }
@@ -361,6 +371,7 @@ function overview() {
   motion.addEventListener('change',refreshMotion);
   releaseOverview=()=>{
     observer.disconnect();
+    preloadModel.disconnect();
     removeEventListener('message',modelReady);
     document.removeEventListener('visibilitychange',refreshMotion);
     motion.removeEventListener('change',refreshMotion);
@@ -408,7 +419,7 @@ function detail(work) {
     if(work.viewer) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
-      frame.loading='lazy';
+      frame.loading=work.id==='P035'?'eager':'lazy';
       fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
@@ -419,7 +430,8 @@ function detail(work) {
       video.poster=data.images[work.cover];
       fig.append(video);
     }
-    board.append(fig);
+    if (work.id==='P035') board.prepend(fig);
+    else board.append(fig);
   }
   const notes=node('div','details-copy');
   notes.append(description('関わったこと',work.role),description('つくる途中と、その後',work.note));

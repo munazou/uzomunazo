@@ -69,6 +69,8 @@
 .work.model-ready .work-link > .cover{visibility:hidden}
 .model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
 .work.model-ready .model-detail-link{display:block}
+.work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
+.board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -115,7 +117,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P029","title":"県庁クリスマスマーケット","period":"2024.12","lead":"県庁のクリスマスマーケットで、店舗と人の列の配置を考えました。","role":"小暮さんからの依頼。実測、店舗と人の列の配置案の検討、図面化・提出。","note":"店舗数や人が並ぶ場所、現地の地形を見ながら、複数の配置を考えた。\n中央へ人の流れやにぎわいが集まる、台形状の並びを検討。イベント当日には現地を訪れ、写真も撮った。","cover":"i44","asset":"P029-I0018","coverKind":"photo","placements":{"large":{"x":19,"y":177,"w":35,"h":22,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":24,"y":135,"w":25,"h":16,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":12,"y":133,"w":9,"h":6,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i44","label":"写真","kind":"photo"},{"image":"i45","label":"写真","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P032","title":"自宅のテラス"},{"id":"P005","title":"Nownever Office：床張りと空間の提案"}]}],"images":{"i85":"./work-media/i85.svg","i45":"./work-media/i45.webp","i44":"./work-media/i44.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P029","title":"県庁クリスマスマーケット","period":"2024.12","lead":"県庁のクリスマスマーケットで、店舗と人の列の配置を考えました。","role":"小暮さんからの依頼。実測、店舗と人の列の配置案の検討、図面化・提出。","note":"店舗数や人が並ぶ場所、現地の地形を見ながら、複数の配置を考えた。\n中央へ人の流れやにぎわいが集まる、台形状の並びを検討。イベント当日には現地を訪れ、写真も撮った。","cover":"i44","asset":"P029-I0018","coverKind":"photo","placements":{"large":{"x":19,"y":177,"w":35,"h":22,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":24,"y":135,"w":25,"h":16,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":12,"y":133,"w":9,"h":6,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i44","label":"写真","kind":"photo"},{"image":"i45","label":"写真","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P032","title":"自宅のテラス"},{"id":"P005","title":"Nownever Office：床張りと空間の提案"}]}],"images":{"i45":"./work-media/i45.webp","i44":"./work-media/i44.webp","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -242,6 +244,13 @@ function overview() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = new Map();
   const models = new Map();
+  const preloadModel = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      if (!target.hasAttribute('src')) target.src=models.get(target).url;
+      preloadModel.unobserve(target);
+    }
+  }, {rootMargin:'500px 0px'});
 
   function syncVideo(video, state) {
     const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
@@ -349,6 +358,7 @@ function overview() {
       tile.append(modelCover,detail);
       models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
       observer.observe(frame);
+      if (work.id==='P035') preloadModel.observe(frame);
     }
     gallery.append(tile);
   }
@@ -361,6 +371,7 @@ function overview() {
   motion.addEventListener('change',refreshMotion);
   releaseOverview=()=>{
     observer.disconnect();
+    preloadModel.disconnect();
     removeEventListener('message',modelReady);
     document.removeEventListener('visibilitychange',refreshMotion);
     motion.removeEventListener('change',refreshMotion);
@@ -408,7 +419,7 @@ function detail(work) {
     if(work.viewer) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
-      frame.loading='lazy';
+      frame.loading=work.id==='P035'?'eager':'lazy';
       fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
@@ -419,7 +430,8 @@ function detail(work) {
       video.poster=data.images[work.cover];
       fig.append(video);
     }
-    board.append(fig);
+    if (work.id==='P035') board.prepend(fig);
+    else board.append(fig);
   }
   const notes=node('div','details-copy');
   notes.append(description('関わったこと',work.role),description('つくる途中と、その後',work.note));

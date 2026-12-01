@@ -69,6 +69,8 @@
 .work.model-ready .work-link > .cover{visibility:hidden}
 .model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
 .work.model-ready .model-detail-link{display:block}
+.work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
+.board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -115,7 +117,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P025","title":"流しそうめん","period":"2025.10頃","lead":"家を通り抜ける竹をつなぎ、北側の道路から南側の道路へ、流しそうめんを流そうとした企画です。","role":"流しそうめんの企画、竹の設置、イベントの実施。","note":"家の中を通り抜け、北側の道路から南側の道路まで、竹をつないで一直線に流す構想。通りがかりの人にも立ち寄ってもらうつもりだった。\n当日は雨で、仲間内の室内開催に。家の中を竹が通り、水が流れていく風景が残っている。","cover":"i16","asset":"P025-V0001","coverKind":"video","placements":{"large":{"x":37,"y":64,"w":22,"h":26,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":28,"y":51,"w":7,"h":9,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":11,"y":65,"w":6,"h":8,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i16","label":"動画","kind":"photo"},{"image":"i17","label":"写真","kind":"photo"},{"image":"i18","label":"写真","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P020","title":"妄想万博：絵本の個展ブース"},{"id":"P011","title":"まちなか残響探検記"}],"video":"./finished-media/somen-normal-cut-v2.mp4"}],"images":{"i18":"./work-media/i18.webp","i85":"./work-media/i85.svg","i16":"./work-media/i16.webp","i17":"./work-media/i17.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P025","title":"流しそうめん","period":"2025.10頃","lead":"家を通り抜ける竹をつなぎ、北側の道路から南側の道路へ、流しそうめんを流そうとした企画です。","role":"流しそうめんの企画、竹の設置、イベントの実施。","note":"家の中を通り抜け、北側の道路から南側の道路まで、竹をつないで一直線に流す構想。通りがかりの人にも立ち寄ってもらうつもりだった。\n当日は雨で、仲間内の室内開催に。家の中を竹が通り、水が流れていく風景が残っている。","cover":"i16","asset":"P025-V0001","coverKind":"video","placements":{"large":{"x":37,"y":64,"w":22,"h":26,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":28,"y":51,"w":7,"h":9,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":11,"y":65,"w":6,"h":8,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i16","label":"動画","kind":"photo"},{"image":"i17","label":"写真","kind":"photo"},{"image":"i18","label":"写真","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P020","title":"妄想万博：絵本の個展ブース"},{"id":"P011","title":"まちなか残響探検記"}],"video":"./finished-media/somen-normal-cut-v2.mp4"}],"images":{"i17":"./work-media/i17.webp","i18":"./work-media/i18.webp","i85":"./work-media/i85.svg","i16":"./work-media/i16.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -242,6 +244,13 @@ function overview() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = new Map();
   const models = new Map();
+  const preloadModel = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      if (!target.hasAttribute('src')) target.src=models.get(target).url;
+      preloadModel.unobserve(target);
+    }
+  }, {rootMargin:'500px 0px'});
 
   function syncVideo(video, state) {
     const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
@@ -349,6 +358,7 @@ function overview() {
       tile.append(modelCover,detail);
       models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
       observer.observe(frame);
+      if (work.id==='P035') preloadModel.observe(frame);
     }
     gallery.append(tile);
   }
@@ -361,6 +371,7 @@ function overview() {
   motion.addEventListener('change',refreshMotion);
   releaseOverview=()=>{
     observer.disconnect();
+    preloadModel.disconnect();
     removeEventListener('message',modelReady);
     document.removeEventListener('visibilitychange',refreshMotion);
     motion.removeEventListener('change',refreshMotion);
@@ -408,7 +419,7 @@ function detail(work) {
     if(work.viewer) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
-      frame.loading='lazy';
+      frame.loading=work.id==='P035'?'eager':'lazy';
       fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
@@ -419,7 +430,8 @@ function detail(work) {
       video.poster=data.images[work.cover];
       fig.append(video);
     }
-    board.append(fig);
+    if (work.id==='P035') board.prepend(fig);
+    else board.append(fig);
   }
   const notes=node('div','details-copy');
   notes.append(description('関わったこと',work.role),description('つくる途中と、その後',work.note));

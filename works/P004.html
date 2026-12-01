@@ -69,6 +69,8 @@
 .work.model-ready .work-link > .cover{visibility:hidden}
 .model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
 .work.model-ready .model-detail-link{display:block}
+.work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
+.board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -115,7 +117,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P004","title":"これは椅子ではない","period":"2023／2025","lead":"街の中には、椅子と呼ばれていなくても座れる場所がある。その見立てを、細い金属のフレームで示しました。","role":"ゲンちゃんとの共同制作。金属の制作はギャンビットに相談・依頼。","note":"街の中には、椅子と呼ばれていなくても座れる場所がたくさんある。最初は、そこへお尻のマークを貼る案を一緒に考えていた。\n細い金属で形をつくる案になったものの、絵にはできても、どうつくるかがわからなかった。金属を扱う人に相談し、二脚のフレームになった。","cover":"i50","asset":"P004-I0007","coverKind":"photo","placements":{"large":{"x":1,"y":230,"w":9,"h":15,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":23,"y":182,"w":6,"h":11,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":15,"y":162,"w":6,"h":9,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i47","label":"実物｜石とフレーム","kind":"photo"},{"image":"i48","label":"検討｜街の写真に描き込んだ線と寸法","kind":"sketch"},{"image":"i49","label":"細部｜石の上端とフレームの角","kind":"photo"}],"annotation":[1,"街の中には、椅子と呼ばれていない椅子がたくさんある。"],"links":[],"nearby":[{"id":"P113","title":"LAUGH COFFEE：トイレのパース"},{"id":"P007","title":"SHOP CAFÉ Qu"}]}],"images":{"i85":"./work-media/i85.svg","i47":"./work-media/i47.webp","i49":"./work-media/i49.webp","i48":"./work-media/i48.webp","i50":"./work-media/i50.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P004","title":"これは椅子ではない","period":"2023／2025","lead":"街の中には、椅子と呼ばれていなくても座れる場所がある。その見立てを、細い金属のフレームで示しました。","role":"ゲンちゃんとの共同制作。金属の制作はギャンビットに相談・依頼。","note":"街の中には、椅子と呼ばれていなくても座れる場所がたくさんある。最初は、そこへお尻のマークを貼る案を一緒に考えていた。\n細い金属で形をつくる案になったものの、絵にはできても、どうつくるかがわからなかった。金属を扱う人に相談し、二脚のフレームになった。","cover":"i50","asset":"P004-I0007","coverKind":"photo","placements":{"large":{"x":1,"y":230,"w":9,"h":15,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":23,"y":182,"w":6,"h":11,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":15,"y":162,"w":6,"h":9,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i47","label":"実物｜石とフレーム","kind":"photo"},{"image":"i48","label":"検討｜街の写真に描き込んだ線と寸法","kind":"sketch"},{"image":"i49","label":"細部｜石の上端とフレームの角","kind":"photo"}],"annotation":[1,"街の中には、椅子と呼ばれていない椅子がたくさんある。"],"links":[],"nearby":[{"id":"P113","title":"LAUGH COFFEE：トイレのパース"},{"id":"P007","title":"SHOP CAFÉ Qu"}]}],"images":{"i85":"./work-media/i85.svg","i50":"./work-media/i50.webp","i47":"./work-media/i47.webp","i48":"./work-media/i48.webp","i49":"./work-media/i49.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -242,6 +244,13 @@ function overview() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = new Map();
   const models = new Map();
+  const preloadModel = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      if (!target.hasAttribute('src')) target.src=models.get(target).url;
+      preloadModel.unobserve(target);
+    }
+  }, {rootMargin:'500px 0px'});
 
   function syncVideo(video, state) {
     const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
@@ -349,6 +358,7 @@ function overview() {
       tile.append(modelCover,detail);
       models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
       observer.observe(frame);
+      if (work.id==='P035') preloadModel.observe(frame);
     }
     gallery.append(tile);
   }
@@ -361,6 +371,7 @@ function overview() {
   motion.addEventListener('change',refreshMotion);
   releaseOverview=()=>{
     observer.disconnect();
+    preloadModel.disconnect();
     removeEventListener('message',modelReady);
     document.removeEventListener('visibilitychange',refreshMotion);
     motion.removeEventListener('change',refreshMotion);
@@ -408,7 +419,7 @@ function detail(work) {
     if(work.viewer) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
-      frame.loading='lazy';
+      frame.loading=work.id==='P035'?'eager':'lazy';
       fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
@@ -419,7 +430,8 @@ function detail(work) {
       video.poster=data.images[work.cover];
       fig.append(video);
     }
-    board.append(fig);
+    if (work.id==='P035') board.prepend(fig);
+    else board.append(fig);
   }
   const notes=node('div','details-copy');
   notes.append(description('関わったこと',work.role),description('つくる途中と、その後',work.note));

@@ -69,6 +69,8 @@
 .work.model-ready .work-link > .cover{visibility:hidden}
 .model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
 .work.model-ready .model-detail-link{display:block}
+.work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
+.board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -115,7 +117,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P017-D","title":"エスパーアーバニズム","period":"2023","lead":"街の使いこなしを集めた図鑑から、設計の方法へ展開しようとした修士設計です。","role":"単独の修士設計。研究で集めた街の使いこなしを、設計手法と住宅の空間へ展開。","note":"図鑑で観察した、住民による街の使いこなし。それを設計の方法に落とし込み、模型や空間にした。\n考え方や手法には面白さを感じる一方で、最終的な形がそれに見合っていたかには、今も引っかかりがある。研究と設計の両方を残しておきたい。","cover":"i55","asset":"P017-D0181","coverKind":"sheet","placements":{"large":{"x":55,"y":233,"w":24,"h":21,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":17,"y":202,"w":14,"h":10,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":12,"y":177,"w":10,"h":6,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i55","label":"修士設計・作品シート","kind":"drawing"}],"annotation":null,"links":[{"label":"JIA大学院修士設計展の紹介","url":"https://jia-kanto.org/shushiten/2023/data/47/index.html"}],"nearby":[{"id":"P007","title":"SHOP CAFÉ Qu"},{"id":"P017-R","title":"超能力環境トマソン図鑑"}]}],"images":{"i55":"./work-media/i55.svg","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P017-D","title":"エスパーアーバニズム","period":"2023","lead":"街の使いこなしを集めた図鑑から、設計の方法へ展開しようとした修士設計です。","role":"単独の修士設計。研究で集めた街の使いこなしを、設計手法と住宅の空間へ展開。","note":"図鑑で観察した、住民による街の使いこなし。それを設計の方法に落とし込み、模型や空間にした。\n考え方や手法には面白さを感じる一方で、最終的な形がそれに見合っていたかには、今も引っかかりがある。研究と設計の両方を残しておきたい。","cover":"i55","asset":"P017-D0181","coverKind":"sheet","placements":{"large":{"x":55,"y":233,"w":24,"h":21,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":17,"y":202,"w":14,"h":10,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":12,"y":177,"w":10,"h":6,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i55","label":"修士設計・作品シート","kind":"drawing"}],"annotation":null,"links":[{"label":"JIA大学院修士設計展の紹介","url":"https://jia-kanto.org/shushiten/2023/data/47/index.html"}],"nearby":[{"id":"P007","title":"SHOP CAFÉ Qu"},{"id":"P017-R","title":"超能力環境トマソン図鑑"}]}],"images":{"i85":"./work-media/i85.svg","i55":"./work-media/i55.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -242,6 +244,13 @@ function overview() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = new Map();
   const models = new Map();
+  const preloadModel = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      if (!target.hasAttribute('src')) target.src=models.get(target).url;
+      preloadModel.unobserve(target);
+    }
+  }, {rootMargin:'500px 0px'});
 
   function syncVideo(video, state) {
     const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
@@ -349,6 +358,7 @@ function overview() {
       tile.append(modelCover,detail);
       models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
       observer.observe(frame);
+      if (work.id==='P035') preloadModel.observe(frame);
     }
     gallery.append(tile);
   }
@@ -361,6 +371,7 @@ function overview() {
   motion.addEventListener('change',refreshMotion);
   releaseOverview=()=>{
     observer.disconnect();
+    preloadModel.disconnect();
     removeEventListener('message',modelReady);
     document.removeEventListener('visibilitychange',refreshMotion);
     motion.removeEventListener('change',refreshMotion);
@@ -408,7 +419,7 @@ function detail(work) {
     if(work.viewer) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
-      frame.loading='lazy';
+      frame.loading=work.id==='P035'?'eager':'lazy';
       fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
@@ -419,7 +430,8 @@ function detail(work) {
       video.poster=data.images[work.cover];
       fig.append(video);
     }
-    board.append(fig);
+    if (work.id==='P035') board.prepend(fig);
+    else board.append(fig);
   }
   const notes=node('div','details-copy');
   notes.append(description('関わったこと',work.role),description('つくる途中と、その後',work.note));

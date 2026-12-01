@@ -69,6 +69,8 @@
 .work.model-ready .work-link > .cover{visibility:hidden}
 .model-detail-link{position:absolute;z-index:2;bottom:4px;right:4px;display:none;padding:5px 7px;background:#fbfbf6eb;font-size:11px}
 .work.model-ready .model-detail-link{display:block}
+.work[data-work="P035"] .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
+.board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
 .logo-story-stage {
   position: relative;
   aspect-ratio: 560 / 270;
@@ -115,7 +117,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P032","title":"自宅のテラス","period":"2024–2025","lead":"洗濯物を干す場所がほしくて、自宅の賃貸に最初のテラスをつくりました。","role":"主に自分が設計。親戚と一緒に施工した、自宅の賃貸のテラス。","note":"洗濯物を干す場所がほしくてつくった、最初のテラス。二メートル四方の正方形から一部を切り、反対側へ移して、材料を増やさず庭側の奥行きをつくった。\nグリーンカーテンも試した。車が二台になり、駐車のために撤去した。","cover":"i40","asset":"P032-I0040","coverKind":"sketch","placements":{"large":{"x":0,"y":175,"w":14,"h":10,"zoom":1,"px":50,"py":50,"fit":"contain"},"medium":{"x":4,"y":133,"w":10,"h":7,"zoom":1,"px":50,"py":50,"fit":"contain"},"small":{"x":1,"y":131,"w":6,"h":5,"zoom":1,"px":50,"py":50,"fit":"contain"}},"items":[{"image":"i40","label":"手描きの検討図","kind":"drawing"},{"image":"i41","label":"実際につくったテラス","kind":"photo"},{"image":"i42","label":"手描きスケッチ・図面","kind":"drawing"},{"image":"i43","label":"写真","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P016","title":"01production：イベントブース"},{"id":"P029","title":"県庁クリスマスマーケット"}]}],"images":{"i85":"./work-media/i85.svg","i42":"./work-media/i42.webp","i40":"./work-media/i40.webp","i41":"./work-media/i41.webp","i43":"./work-media/i43.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P032","title":"自宅のテラス","period":"2024–2025","lead":"洗濯物を干す場所がほしくて、自宅の賃貸に最初のテラスをつくりました。","role":"主に自分が設計。親戚と一緒に施工した、自宅の賃貸のテラス。","note":"洗濯物を干す場所がほしくてつくった、最初のテラス。二メートル四方の正方形から一部を切り、反対側へ移して、材料を増やさず庭側の奥行きをつくった。\nグリーンカーテンも試した。車が二台になり、駐車のために撤去した。","cover":"i40","asset":"P032-I0040","coverKind":"sketch","placements":{"large":{"x":0,"y":175,"w":14,"h":10,"zoom":1,"px":50,"py":50,"fit":"contain"},"medium":{"x":4,"y":133,"w":10,"h":7,"zoom":1,"px":50,"py":50,"fit":"contain"},"small":{"x":1,"y":131,"w":6,"h":5,"zoom":1,"px":50,"py":50,"fit":"contain"}},"items":[{"image":"i40","label":"手描きの検討図","kind":"drawing"},{"image":"i41","label":"実際につくったテラス","kind":"photo"},{"image":"i42","label":"手描きスケッチ・図面","kind":"drawing"},{"image":"i43","label":"写真","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P016","title":"01production：イベントブース"},{"id":"P029","title":"県庁クリスマスマーケット"}]}],"images":{"i42":"./work-media/i42.webp","i85":"./work-media/i85.svg","i41":"./work-media/i41.webp","i40":"./work-media/i40.webp","i43":"./work-media/i43.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -242,6 +244,13 @@ function overview() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const videos = new Map();
   const models = new Map();
+  const preloadModel = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      if (!target.hasAttribute('src')) target.src=models.get(target).url;
+      preloadModel.unobserve(target);
+    }
+  }, {rootMargin:'500px 0px'});
 
   function syncVideo(video, state) {
     const play = state.visible && !document.hidden && (state.choice ?? !motion.matches);
@@ -349,6 +358,7 @@ function overview() {
       tile.append(modelCover,detail);
       models.set(frame,{id:work.id,url:work.viewer[0],visible:false,ready:false});
       observer.observe(frame);
+      if (work.id==='P035') preloadModel.observe(frame);
     }
     gallery.append(tile);
   }
@@ -361,6 +371,7 @@ function overview() {
   motion.addEventListener('change',refreshMotion);
   releaseOverview=()=>{
     observer.disconnect();
+    preloadModel.disconnect();
     removeEventListener('message',modelReady);
     document.removeEventListener('visibilitychange',refreshMotion);
     motion.removeEventListener('change',refreshMotion);
@@ -408,7 +419,7 @@ function detail(work) {
     if(work.viewer) {
       const frame=node('iframe');
       [frame.src,frame.title]=work.viewer;
-      frame.loading='lazy';
+      frame.loading=work.id==='P035'?'eager':'lazy';
       fig.append(frame,node('figcaption','','PCはドラッグ。スマホは二本指で回転・拡大できます。'));
     } else {
       const video=node('video');
@@ -419,7 +430,8 @@ function detail(work) {
       video.poster=data.images[work.cover];
       fig.append(video);
     }
-    board.append(fig);
+    if (work.id==='P035') board.prepend(fig);
+    else board.append(fig);
   }
   const notes=node('div','details-copy');
   notes.append(description('関わったこと',work.role),description('つくる途中と、その後',work.note));
