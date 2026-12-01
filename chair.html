@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アルファベットチェアの3D</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<style>
+html,body,.work-model,.model-surface{margin:0;width:100%;height:100%;overflow:hidden}
+.work-model{position:relative}.model-surface canvas{display:block}.model-status{position:absolute;left:8px;bottom:0;font:12px system-ui;color:#182947;pointer-events:none}
+[data-model=reset]{position:absolute;right:7px;top:7px;font:12px system-ui;color:#182947;background:#fbfbf6;border:1px solid #18294755;padding:6px 8px;border-radius:0;cursor:pointer}
+</style>
+<section class="work-model" data-model="./models/m-chair-horizontal-web.glb" data-model-edges="false" aria-label="アルファベットチェアの3D">
+  <div class="model-surface"></div><p class="model-status" role="status">3Dを読み込んでいます。</p><button data-model="reset" type="button" hidden>視点を戻す</button>
+</section>
+<script type="module" src="./chair.js"></script></html>

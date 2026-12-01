@@ -1,0 +1,33 @@
+/* Typography and spacing follow the notebook's existing 4.55 mm pitch. */
+.document-page{--profile-pitch:var(--notebook-pitch);text-size-adjust:100%;-webkit-text-size-adjust:100%}
+.document-page .about-sheet{width:calc(var(--about-cols,60)*var(--profile-pitch));margin-left:calc(var(--about-left-cols,0)*var(--profile-pitch));padding:calc(2*var(--profile-pitch)) 0 calc(4*var(--profile-pitch))}
+.document-page .about-columns{grid-template-columns:calc(var(--about-intro-cols,28)*var(--profile-pitch)) calc(var(--about-experience-cols,28)*var(--profile-pitch));gap:calc(var(--about-gap-cols,4)*var(--profile-pitch));align-items:start}
+.document-page #person-name{font-size:calc(.9*var(--profile-pitch));line-height:calc(2*var(--profile-pitch));letter-spacing:.1em;margin:0 0 calc(2*var(--profile-pitch));font-weight:500}
+.document-page .name-reading{font-size:calc(.6*var(--profile-pitch));line-height:var(--profile-pitch);margin:0;letter-spacing:.04em}
+.document-page .introduction,.document-page .experience{font-size:calc(.75*var(--profile-pitch));line-height:calc(2*var(--profile-pitch))}
+.document-page .about-columns p{font-size:inherit;line-height:calc(2*var(--profile-pitch));margin:0 0 var(--profile-pitch);letter-spacing:calc(var(--profile-pitch) - 1em);font-feature-settings:"palt" 0;overflow-wrap:anywhere}
+.document-page .welcome{margin-top:calc(2*var(--profile-pitch))!important}
+.document-page .experience h2,.document-page .record-heading{font-size:calc(.75*var(--profile-pitch));line-height:var(--profile-pitch);letter-spacing:.06em;margin:0 0 calc(2*var(--profile-pitch))}
+.document-page .record-heading{margin-top:calc(3*var(--profile-pitch))}
+.document-page .experience-records{margin:0;padding:0}
+.document-page .experience-records li{margin:0 0 calc(2*var(--profile-pitch))}
+.document-page .record-title,.document-page .record-detail,.document-page .experience-records a{font-size:calc(.67*var(--profile-pitch));line-height:var(--profile-pitch);letter-spacing:0;margin:0}
+.document-page .record-detail{padding-top:var(--profile-pitch)}
+.document-page .experience-records a{padding-top:var(--profile-pitch);min-height:calc(2*var(--profile-pitch))}
+.document-page .award-mark{text-decoration-thickness:3px;text-underline-offset:3px}
+.document-page .source-hint{font-size:calc(.6*var(--profile-pitch))!important;line-height:var(--profile-pitch)!important;letter-spacing:0!important;margin-top:calc(2*var(--profile-pitch))!important}
+.document-page .doodle-return{width:calc(6*var(--profile-pitch));margin:calc(2*var(--profile-pitch)) 0 0 var(--profile-pitch)}
+.document-page .doodle-return img{width:100%;height:calc(6*var(--profile-pitch))}
+.document-page .document-footer{padding:calc(2*var(--profile-pitch)) 0;font-size:calc(.6*var(--profile-pitch));line-height:var(--profile-pitch)}
+.document-page[data-profile-columns="one"] .about-columns{grid-template-columns:minmax(0,1fr);gap:calc(4*var(--profile-pitch))}
+.document-page[data-profile-columns="one"] .desktop-break{display:none}
+@media(pointer:coarse){.document-page .experience-records a{padding:var(--profile-pitch) 0;min-height:calc(3*var(--profile-pitch))}}
+.document-page .experience-records a{display:block;width:fit-content}.document-page .experience-records li{font-size:calc(.67*var(--profile-pitch));line-height:var(--profile-pitch)}
+
+/* Approved portrait and introduction. All frame edges follow the notebook pitch. */
+.document-page .profile-heading{display:grid;grid-template-columns:minmax(0,1fr) calc(14*var(--profile-pitch));gap:calc(2*var(--profile-pitch));align-items:end;margin:0 0 calc(3*var(--profile-pitch))}
+.document-page .profile-heading #person-name{margin:0;min-width:0}
+.document-page .profile-portrait{margin:0;width:100%;aspect-ratio:1;overflow:hidden}
+.document-page .profile-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--profile-photo-x,60%) 50%}
+.document-page .intro-theme{font-size:calc(.75*var(--profile-pitch));line-height:calc(2*var(--profile-pitch));font-weight:500;letter-spacing:0;margin:0 0 var(--profile-pitch)}
+@media(max-width:650px){.document-page .profile-heading{grid-template-columns:minmax(0,1fr) calc(10*var(--profile-pitch));gap:var(--profile-pitch);margin-bottom:calc(2*var(--profile-pitch))}}

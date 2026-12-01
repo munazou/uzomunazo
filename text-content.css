@@ -1,0 +1,20 @@
+/* Saved text uses ordinary text nodes. Placement offsets follow the paper pitch. */
+[data-text-key]{translate:var(--text-x,0px) var(--text-y,0px)}
+[data-text-custom]{white-space:pre-line}
+.text-logo-slot{position:relative;display:block;flex:0 0 calc(4*var(--notebook-pitch));width:calc(4*var(--notebook-pitch));height:calc(4*var(--notebook-pitch));align-self:flex-start}
+.notebook-header .text-logo-slot .notebook-logo{position:absolute;left:0;top:0}
+.text-edited-award{text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-skip-ink:none}
+.text-editor-entry{font-size:11px;white-space:nowrap;min-height:34px;display:inline-flex;align-items:center;color:var(--navy)}
+.text-editor-entry[hidden]{display:none}
+html.text-stage{scroll-behavior:auto!important}
+.text-stage #portfolio-ink-layer,.text-stage .paint-status,.text-stage .dock-wrap,.text-stage .text-editor-entry{display:none!important}
+.text-stage .projection-frame,.text-stage .work-model,.text-stage video{pointer-events:none!important}
+.text-stage:not(.text-stage-preview) [data-text-key]{outline:1px dashed #18294755;outline-offset:3px;cursor:move!important;touch-action:none;user-select:none;-webkit-user-select:none}
+.text-stage:not(.text-stage-preview) [data-text-key]:hover{outline-color:#182947}
+.text-stage:not(.text-stage-preview) [data-text-selected]{outline:2px solid #182947;outline-offset:4px;background-color:#e6f85122}
+.text-stage:not(.text-stage-preview) .notebook-logo[data-text-selected]{background-color:transparent}
+.text-stage .text-size-handle{position:fixed;width:26px;height:26px;background:#e6f851;border:2px solid #182947;border-radius:0;z-index:500;touch-action:none;cursor:nwse-resize;box-shadow:0 0 0 2px white;padding:0}
+.text-stage-preview .text-size-handle{display:none}
+.text-stage[data-text-busy=true]{pointer-events:none}
+.text-stage:not(.text-stage-preview) .tile .overlay{pointer-events:none}
+[data-text-empty]{min-width:2em;min-height:1em}
