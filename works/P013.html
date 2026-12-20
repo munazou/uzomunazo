@@ -75,9 +75,14 @@
 .work.model-ready .model-detail-link{display:block}
 .work:is([data-work="P012"],[data-work="P035"]) .work-link img{object-fit:contain!important;object-position:center!important;transform:none!important}
 .board[data-work="P035"] .figure.interactive:first-child{grid-column:1/-1}
-.work[data-work="P132"] .cover{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px}
-.game-title{font:500 clamp(18px,3cqw,39px)/1.3 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.05em;background:linear-gradient(transparent 82%,var(--yellow) 82% 92%,transparent 92%)}
-.game-medium{font-size:12px}
+.work[data-work="P132"] .work-link{display:inline-flex;align-items:center;height:44px;max-width:calc(100% - 44px)}
+.game-title{font:500 clamp(15px,2cqw,21px)/1.4 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.05em;background:linear-gradient(transparent 82%,var(--yellow) 82% 92%,transparent 92%)}
+.game-arrow{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;text-decoration:none;font:25px/1 system-ui}
+.work .game-arrow{position:absolute;top:100%;right:0}
+.game-arrow:is(:hover,:focus-visible){background:var(--yellow)}
+.game-frame{display:block;width:100%;height:100%;border:0;background:#102f3a}
+.board[data-work="P132"] .game-figure{grid-column:1/-1;width:min(100%,calc(25*var(--pitch)));margin:0}
+.game-figure .game-frame{height:540px}
 .board:empty{display:none}
 .logo-story-stage {
   position: relative;
@@ -125,7 +130,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P013","title":"細谷家ビオトープテラス","period":"2025–2026","lead":"家と庭の間に、洗濯物を干せるところと、用がなくてもゆっくりできる広いところ。その両方があるテラスを、兄や親戚とつくった。","role":"兄との取り組みで、設計・施工の大部分を担当。親戚や住まい手も制作に参加。","note":"自宅のテラスの発想を発展させ、少ない材料で広さと形の違いをつくった。ゆっくり過ごす場所と、洗濯物を干す日常の場所を考えた。\n草を刈り、砂利を敷き、親戚が次々に作業に参加した。みんなが手を動かして、少しずつ上達していく時間も楽しかった。","cover":"i6","asset":"P013-IP086","coverKind":"photo","placements":{"large":{"x":26,"y":38,"w":33,"h":23,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":16,"y":39,"w":27,"h":17,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":1,"y":57,"w":14,"h":10,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i6","label":"写真","kind":"photo"},{"image":"i7","label":"写真","kind":"photo"},{"image":"i8","label":"写真","kind":"photo"},{"image":"i9","label":"写真","kind":"photo"}],"annotation":[0,"ゆっくり過ごすところと、洗濯物を干すところ。"],"links":[],"nearby":[{"id":"P121","title":"清香園の棚"},{"id":"P129","title":"メンメンマン"}]}],"images":{"i7":"./work-media/i7.webp","i8":"./work-media/i8.webp","i9":"./work-media/i9.webp","i6":"./work-media/i6.webp","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P013","title":"細谷家ビオトープテラス","period":"2025–2026","lead":"家と庭の間に、洗濯物を干せるところと、用がなくてもゆっくりできる広いところ。その両方があるテラスを、兄や親戚とつくった。","role":"兄との取り組みで、設計・施工の大部分を担当。親戚や住まい手も制作に参加。","note":"自宅のテラスの発想を発展させ、少ない材料で広さと形の違いをつくった。ゆっくり過ごす場所と、洗濯物を干す日常の場所を考えた。\n草を刈り、砂利を敷き、親戚が次々に作業に参加した。みんなが手を動かして、少しずつ上達していく時間も楽しかった。","cover":"i6","asset":"P013-IP086","coverKind":"photo","placements":{"large":{"x":26,"y":68,"w":33,"h":23,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":16,"y":69,"w":27,"h":17,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":1,"y":81,"w":14,"h":10,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i6","label":"写真","kind":"photo"},{"image":"i7","label":"写真","kind":"photo"},{"image":"i8","label":"写真","kind":"photo"},{"image":"i9","label":"写真","kind":"photo"}],"annotation":[0,"ゆっくり過ごすところと、洗濯物を干すところ。"],"links":[],"nearby":[{"id":"P121","title":"清香園の棚"},{"id":"P129","title":"メンメンマン"}]}],"images":{"i7":"./work-media/i7.webp","i6":"./work-media/i6.webp","i8":"./work-media/i8.webp","i9":"./work-media/i9.webp","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -179,6 +184,7 @@ function alignDetailBoard() {
     const media = figure.firstElementChild;
     const width = media.getBoundingClientRect().width;
     let target = Math.min(525, Math.max(245, width * 0.58));
+    if (media.classList.contains('game-frame')) target = Math.max(390, width * 1.35);
     if (media.tagName === 'IMG' || media.tagName === 'VIDEO') {
       const naturalWidth = media.naturalWidth || media.videoWidth;
       const naturalHeight = media.naturalHeight || media.videoHeight;
@@ -211,6 +217,21 @@ function link(text,url) {
   const out=node('a','',text);
   out.href=url;
   return out;
+}
+function gameFrame(work) {
+  const frame=node('iframe','game-frame');
+  frame.title=work.title+' 本編';
+  frame.src=work.playUrl;
+  frame.allowFullscreen=true;
+  frame.referrerPolicy='no-referrer';
+  return frame;
+}
+function gameArrow(work) {
+  const arrow=link('→',work.playUrl);
+  arrow.className='game-arrow';
+  arrow.setAttribute('aria-label',work.title+'の本編を大きく開く');
+  arrow.title='本編を大きく開く';
+  return arrow;
 }
 function workUrl(work) { return './works/'+work.id+'.html'; }
 function footer(work) {
@@ -323,9 +344,13 @@ function overview() {
     title.append(node('span','',work.title));
     entry.append(cover,title);
     tile.append(entry);
-    if (work.coverKind==='text') {
-      cover.append(node('span','game-medium','ゲーム紹介'),node('span','game-title',work.title));
-      title.remove();
+    if (work.coverKind==='game') {
+      cover.replaceChildren(gameFrame(work));
+      entry.replaceChildren(node('span','game-title',work.title));
+      entry.setAttribute('aria-label',work.title+'の作品紹介');
+      const play=gameArrow(work);
+      play.addEventListener('click',savePosition);
+      tile.replaceChildren(cover,entry,play);
     } else if (work.coverKind==='video' && work.video) {
       const video=node('video','media');
       video.muted=true;
@@ -450,7 +475,7 @@ function detail(work) {
     else board.append(fig);
   }
   const notes=node('div','details-copy');
-  notes.append(description('関わったこと',work.role),description(work.id==='P132'?'池での遊び方':'つくる途中と、その後',work.note));
+  notes.append(description('関わったこと',work.role),description(work.id==='P132'?'ふたりで遊ぶとき':'つくる途中と、その後',work.note));
   if (work.links.length) {
     const sources=node('nav','work-links');
     sources.setAttribute('aria-label','関連リンク');
@@ -464,6 +489,12 @@ function detail(work) {
   nearby.setAttribute('aria-label','前後の作品');
   for (const item of work.nearby) {
     nearby.append(link(item.title,workUrl(item)));
+  }
+  if (work.coverKind === 'game') {
+    board.setAttribute('aria-label',work.title+' 本編');
+    const figure=node('figure','game-figure');
+    figure.append(gameFrame(work),gameArrow(work));
+    board.append(figure);
   }
   if (work.id === 'P131' && window.mountPortfolioLogo) {
     const animation=node('figure','logo-motion');
