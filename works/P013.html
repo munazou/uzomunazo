@@ -122,6 +122,7 @@
 
 </style>
 <link rel="icon" href="./identity/munakata-logo-straight.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./motion/folio.css">
 </head>
 <body data-project="P013">
 <main class="paper" id="paper"><div class="wrap">
@@ -130,7 +131,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P013","title":"細谷家ビオトープテラス","period":"2025–2026","lead":"家と庭の間に、洗濯物を干せるところと、用がなくてもゆっくりできる広いところ。その両方があるテラスを、兄や親戚とつくった。","role":"兄との取り組みで、設計・施工の大部分を担当。親戚や住まい手も制作に参加。","note":"自宅のテラスの発想を発展させ、少ない材料で広さと形の違いをつくった。ゆっくり過ごす場所と、洗濯物を干す日常の場所を考えた。\n草を刈り、砂利を敷き、親戚が次々に作業に参加した。みんなが手を動かして、少しずつ上達していく時間も楽しかった。","cover":"i6","asset":"P013-IP086","coverKind":"photo","placements":{"large":{"x":26,"y":68,"w":33,"h":23,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":16,"y":69,"w":27,"h":17,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":1,"y":81,"w":14,"h":10,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i6","label":"写真","kind":"photo"},{"image":"i7","label":"写真","kind":"photo"},{"image":"i8","label":"写真","kind":"photo"},{"image":"i9","label":"写真","kind":"photo"}],"annotation":[0,"ゆっくり過ごすところと、洗濯物を干すところ。"],"links":[],"nearby":[{"id":"P121","title":"清香園の棚"},{"id":"P129","title":"メンメンマン"}]}],"images":{"i7":"./work-media/i7.webp","i6":"./work-media/i6.webp","i8":"./work-media/i8.webp","i9":"./work-media/i9.webp","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P013","title":"細谷家ビオトープテラス","period":"2025–2026","lead":"家と庭の間に、洗濯物を干せるところと、用がなくてもゆっくりできる広いところ。その両方があるテラスを、兄や親戚とつくった。","role":"兄との取り組みで、設計・施工の大部分を担当。親戚や住まい手も制作に参加。","note":"自宅のテラスの発想を発展させ、少ない材料で広さと形の違いをつくった。ゆっくり過ごす場所と、洗濯物を干す日常の場所を考えた。\n草を刈り、砂利を敷き、親戚が次々に作業に参加した。みんなが手を動かして、少しずつ上達していく時間も楽しかった。","cover":"i6","asset":"P013-IP086","coverKind":"photo","placements":{"large":{"x":26,"y":63,"w":33,"h":23,"zoom":1,"px":50,"py":50,"fit":"cover"},"medium":{"x":16,"y":64,"w":27,"h":17,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":1,"y":76,"w":14,"h":10,"zoom":1,"px":50,"py":50,"fit":"cover"}},"items":[{"image":"i6","label":"写真","kind":"photo"},{"image":"i7","label":"写真","kind":"photo"},{"image":"i8","label":"写真","kind":"photo"},{"image":"i9","label":"写真","kind":"photo"}],"annotation":[0,"ゆっくり過ごすところと、洗濯物を干すところ。"],"links":[],"nearby":[{"id":"P121","title":"清香園の棚"},{"id":"P129","title":"メンメンマン"}]}],"images":{"i9":"./work-media/i9.webp","i8":"./work-media/i8.webp","i7":"./work-media/i7.webp","i85":"./work-media/i85.svg","i6":"./work-media/i6.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -541,5 +542,6 @@ addEventListener('hashchange',route);
 new ResizeObserver(() => { placePublishedTiles(); queueDetailLayout(); }).observe(paper);
 route();
 </script>
+<script src="./motion/folio.js"></script>
 </body>
 </html>

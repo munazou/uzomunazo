@@ -122,6 +122,8 @@
 
 </style>
 <link rel="icon" href="./identity/munakata-logo-straight.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./motion/spread.css">
+<link rel="stylesheet" href="./motion/folio.css">
 </head>
 <body data-project="P123">
 <main class="paper" id="paper"><div class="wrap">
@@ -130,7 +132,7 @@
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P123","title":"スダレノマド","period":"2026.09","lead":"どこでも働けるなら、広瀬川のそばで仕事をしてみたい。でも、いざ外に出ると人の視線も虫も気になる。川の気配を感じながら、自分の居場所もつくれないか。園芸用の支柱とすだれで試して、2026年のストリートファーニチャーに出展した。","role":"単独作品。構想・設計・制作。","note":"すだれ越しに、窓のように外の気配が伝わってくる。「すだれの窓」と、場所を移しながら働く「ノマド」で、スダレノマド。\n\nいちばん手応えがあったのは、三本の支柱が集まる角。直角に留める部品を三つ使うと、細い支柱でもしっかりしたキューブになる。組み立てながら「あ、これだ」と思った。\n\nその数日後、事件が起きた。台風の風で支柱がひん曲がり、スダレノマドは倒壊した。人に使ってもらうものを川沿いにしばらく置くなら、風にどう耐えるかまで考えたかった。それでも、すだれ一枚を隔てて川のそばにいられる、あの感じは今も気に入っている。","cover":"i0","asset":"P123-IP096","coverKind":"video","placements":{"large":{"x":15,"y":43,"w":28,"h":19,"zoom":1,"px":0,"py":50,"fit":"cover"},"medium":{"x":1,"y":44,"w":11,"h":6,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":1,"y":38,"w":13,"h":10,"zoom":1,"px":0,"py":50,"fit":"cover"}},"items":[{"image":"i0","label":"動画","kind":"photo"},{"image":"i1","label":"写真","kind":"photo"},{"image":"i2","label":"写真","kind":"photo"},{"image":"i3","label":"写真","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P131","title":"ムとマのロゴ"},{"id":"P124","title":"存在感"}],"video":"./materials/files/634a0395b50a98132628292420addd55cc7c8a394f9200d947cdc17f2a4211f5.mp4"}],"images":{"i1":"./work-media/i1.webp","i0":"./work-media/i0.webp","i85":"./work-media/i85.svg","i3":"./work-media/i3.webp","i2":"./work-media/i2.webp"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P123","title":"スダレノマド","period":"2026.09","lead":"どこでも働けるなら、広瀬川のそばで仕事をしてみたい。でも、いざ外に出ると人の視線も虫も気になる。川の気配を感じながら、自分の居場所もつくれないか。園芸用の支柱とすだれで試して、2026年のストリートファーニチャーに出展した。","role":"単独作品。構想・設計・制作。","note":"すだれ越しに、窓のように外の気配が伝わってくる。「すだれの窓」と、場所を移しながら働く「ノマド」で、スダレノマド。\n\nいちばん手応えがあったのは、三本の支柱が集まる角。直角に留める部品を三つ使うと、細い支柱でもしっかりしたキューブになる。組み立てながら「あ、これだ」と思った。\n\nその数日後、事件が起きた。台風の風で支柱がひん曲がり、スダレノマドは倒壊した。人に使ってもらうものを川沿いにしばらく置くなら、風にどう耐えるかまで考えたかった。それでも、すだれ一枚を隔てて川のそばにいられる、あの感じは今も気に入っている。","cover":"i0","asset":"P123-IP096","coverKind":"video","placements":{"large":{"x":15,"y":38,"w":28,"h":19,"zoom":1,"px":0,"py":50,"fit":"cover"},"medium":{"x":1,"y":39,"w":11,"h":6,"zoom":1,"px":50,"py":50,"fit":"cover"},"small":{"x":1,"y":33,"w":13,"h":10,"zoom":1,"px":0,"py":50,"fit":"cover"}},"items":[{"image":"i0","label":"動画","kind":"photo"},{"image":"i1","label":"写真","kind":"photo"},{"image":"i2","label":"写真","kind":"photo"},{"image":"i3","label":"写真","kind":"photo"}],"annotation":null,"links":[],"nearby":[{"id":"P131","title":"ムとマのロゴ"},{"id":"P124","title":"存在感"}],"video":"./materials/files/634a0395b50a98132628292420addd55cc7c8a394f9200d947cdc17f2a4211f5.mp4"}],"images":{"i3":"./work-media/i3.webp","i2":"./work-media/i2.webp","i0":"./work-media/i0.webp","i1":"./work-media/i1.webp","i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -467,7 +469,7 @@ function detail(work) {
       video.src=work.video;
       video.controls=true;
       video.playsInline=true;
-      video.preload='metadata';
+      video.preload=work.id==='P123'?'none':'metadata';
       video.poster=data.images[work.cover];
       fig.append(video);
     }
@@ -541,5 +543,9 @@ addEventListener('hashchange',route);
 new ResizeObserver(() => { placePublishedTiles(); queueDetailLayout(); }).observe(paper);
 route();
 </script>
+<script src="./motion/pict.js"></script>
+<script src="./motion/river-assembly.js"></script>
+<script src="./motion/spread.js"></script>
+<script src="./motion/folio.js"></script>
 </body>
 </html>
