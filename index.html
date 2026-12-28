@@ -121,7 +121,6 @@
 
 </style>
 <link rel="icon" href="./identity/munakata-logo-straight.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./reading.css">
 </head>
 <body>
 <main class="paper" id="paper"><div class="wrap">
@@ -245,7 +244,7 @@ function footer(work) {
 }
 function placePublishedTiles() {
   const gallery=content.querySelector('.works');
-  if(!gallery || gallery.classList.contains('ordered'))return;
+  if(!gallery)return;
   const width=gallery.clientWidth;
   const mode=width>1050?'large':width>650?'medium':'small';
   const columns=Math.max(10,Math.floor(width/pitch));
@@ -327,18 +326,18 @@ function overview() {
     }
   }
 
-  const featured=['P123','P012','P013','P035','P132'];
-  const priority=w=>featured.includes(w.id)?featured.indexOf(w.id):99;
-  for (const work of [...data.works].sort((a,b)=>priority(a)-priority(b))) {
+  for (const work of data.works) {
     const tile=node('article','work');
     tile.dataset.work=work.id;
-    tile.classList.add(work.coverKind);
     tile.dataset.asset=work.asset;
     const entry=link('',workUrl(work));
     entry.className='work-link';
     entry.setAttribute('aria-label',work.title);
     const savePosition=()=>{
-      rememberTile(tile);
+      overviewPosition=scrollY;
+      const pos={scroll:scrollY,id:work.id,top:tile.getBoundingClientRect().top,width:innerWidth};
+      try { history.replaceState({portfolio:pos},''); } catch {}
+      try { sessionStorage.setItem('portfolio-overview',JSON.stringify(pos)); } catch {}
     };
     entry.addEventListener('click',savePosition);
     const cover=node('span','cover');
@@ -347,10 +346,9 @@ function overview() {
     entry.append(cover,title);
     tile.append(entry);
     if (work.coverKind==='game') {
-      if(!phone.matches)cover.replaceChildren(gameFrame(work));
+      cover.replaceChildren(gameFrame(work));
       entry.replaceChildren(node('span','game-title',work.title));
       entry.setAttribute('aria-label',work.title+'の作品紹介');
-      const preview=node('span','pond-link');preview.append(node('span','pond-preview'));entry.prepend(preview);
       const play=gameArrow(work);
       play.addEventListener('click',savePosition);
       tile.replaceChildren(cover,entry,play);
@@ -401,8 +399,7 @@ function overview() {
     }
     gallery.append(tile);
   }
-  content.replaceChildren(tabs(),gallery,footer());
-  applyGenre(selected);
+  content.replaceChildren(gallery,footer());
   placePublishedTiles();
   window.PortfolioVideoPaper?.init();
   placePublishedTiles();
@@ -515,61 +512,6 @@ function detail(work) {
   alignDetailBoard();
   heading.focus({preventScroll:true});
 }
-const phone=matchMedia('(max-width: 660px)');
-const genres=['すべて','建築・家具','アート・遊び','イベント'];
-const art=new Set('P132 P131 P124 P130 P129 P011 P017-R P026 P004'.split(' '));
-const eventsList=new Set('P020 P025 P016 P029 P015 P034 P021'.split(' '));
-const kindOf=id=>eventsList.has(id)?3:art.has(id)?2:1;
-let selected=0;
-function applyGenre(n) {
-  const list=content.querySelector('.works');
-  if(!list)return;
-  selected=genres[n]?n:0;
-  const game=list.querySelector('[data-work="P132"]>.cover');
-  if(game && !phone.matches && !selected && !game.firstChild)game.append(gameFrame(projects.get('P132')));
-  list.classList.toggle('ordered',phone.matches||!!selected);
-  content.querySelectorAll('.genres button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===selected?'true':'false'));
-  for(const tile of list.children)tile.hidden=!!selected && kindOf(tile.dataset.work)!==selected;
-  placePublishedTiles();
-}
-function tabs(){
-  const nav=node('nav','genres');
-  nav.setAttribute('aria-label','作品を分野で絞る');
-  genres.forEach((label,i)=>{
-    const btn=node('button','',label);
-    btn.type='button';
-    btn.onclick=()=>{applyGenre(i);history.replaceState({genre:i},'');};
-    nav.append(btn);
-  });
-  return nav;
-}
-function rememberTile(tile){
-  const record={id:tile.dataset.work,genre:selected,offset:tile.getBoundingClientRect().top,scroll:scrollY,width:innerWidth};
-  try{sessionStorage.setItem('portfolio-overview',JSON.stringify(record))}catch{}
-  try{history.replaceState(record,'')}catch{}
-}
-function resumeList(persisted=false){
-  if(!content.querySelector('.works'))return;
-  let state=history.state;
-  if(!state && (location.hash==='#works'||persisted||performance.getEntriesByType('navigation')[0]?.type==='back_forward')){
-    try{state=JSON.parse(sessionStorage.getItem('portfolio-overview'))}catch{}
-  }
-  applyGenre(state?.genre||0);
-  if(!state?.id)return;
-  const tile=[...content.querySelectorAll('.work')].find(el=>el.dataset.work===state.id);
-  if(!tile||tile.hidden)return;
-  const restore=()=>{
-    const offset=state.width===innerWidth?state.offset:90;
-    scrollTo(0,Number.isFinite(offset)?scrollY+tile.getBoundingClientRect().top-offset:state.scroll||0);
-  };
-  tile.querySelector('.work-link')?.focus({preventScroll:true});
-  restore();requestAnimationFrame(restore);
-}
-phone.addEventListener('change',()=>applyGenre(selected));
-addEventListener('pageshow',event=>resumeList(event.persisted));
-
-
-
 function route() {
   detailLayoutObserver.disconnect();
   releaseOverview?.();
@@ -582,10 +524,28 @@ function route() {
   } else {
     document.title='作品一覧 · 宗形 雅彦';
     overview();
-    resumeList();
+    returnToWork();
   }
   previous=work?.id??null;
 }
+function returnToWork(){
+  if(!content.querySelector('.works'))return;
+  let pos=history.state?.portfolio;
+  if(!pos && (location.hash==='#works'||performance.getEntriesByType('navigation')[0]?.type==='back_forward')){
+    try{pos=JSON.parse(sessionStorage.getItem('portfolio-overview'))}catch{}
+  }
+  if(!pos?.id)return;
+  const tile=[...content.querySelectorAll('.work')].find(el=>el.dataset.work===pos.id);
+  if(!tile)return;
+  tile.querySelector('.work-link')?.focus({preventScroll:true});
+  const restore=()=>{
+    if(!tile.isConnected)return;
+    if(pos.width===innerWidth)scrollTo(0,pos.scroll);
+    else scrollTo(0,scrollY+tile.getBoundingClientRect().top-90);
+  };
+  restore();requestAnimationFrame(restore);
+}
+addEventListener('pageshow',e=>{if(e.persisted)returnToWork()});
 history.scrollRestoration='manual';
 addEventListener('hashchange',route);
 new ResizeObserver(() => { placePublishedTiles(); queueDetailLayout(); }).observe(paper);

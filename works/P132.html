@@ -122,7 +122,6 @@
 
 </style>
 <link rel="icon" href="./identity/munakata-logo-straight.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./reading.css">
 </head>
 <body data-project="P132">
 <main class="paper" id="paper"><div class="wrap">
@@ -182,7 +181,7 @@ function alignDetailBoard() {
   }
 
   for (const figure of board.children) {
-    const media = figure.querySelector('.game-frame') || figure.firstElementChild;
+    const media = figure.firstElementChild;
     const width = media.getBoundingClientRect().width;
     let target = Math.min(525, Math.max(245, width * 0.58));
     if (media.classList.contains('game-frame')) target = Math.max(390, width * 1.35);
@@ -494,7 +493,7 @@ function detail(work) {
   if (work.coverKind === 'game') {
     board.setAttribute('aria-label',work.title+' 本編');
     const figure=node('figure','game-figure');
-    const full=gameArrow(work);full.textContent='全画面で遊ぶ ↗';figure.append(full,gameFrame(work));
+    figure.append(gameFrame(work),gameArrow(work));
     board.append(figure);
   }
   if (work.id === 'P131' && window.mountPortfolioLogo) {
