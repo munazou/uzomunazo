@@ -122,15 +122,16 @@
 
 </style>
 <link rel="icon" href="./identity/munakata-logo-straight.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./reading.css">
 </head>
 <body data-project="P132">
 <main class="paper" id="paper"><div class="wrap">
-<header class="mast"><a class="brand" href="./index.html" aria-label="作品一覧へ"><img id="logo" alt=""><span>宗形 雅彦</span></a><nav class="mast-nav" aria-label="メニュー"><a href="./index.html">作品</a><a href="./about.html">自分について</a></nav></header>
+<header class="mast"><a class="brand" href="./index.html#works" aria-label="作品一覧へ"><img id="logo" alt=""><span>宗形 雅彦</span></a><nav class="mast-nav" aria-label="メニュー"><a href="./index.html#works">作品</a><a href="./about.html">自分について</a></nav></header>
 <div id="content"></div><noscript><p class="wrap">作品を表示するには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
 </div></main>
 <script src="./logo-motion.js"></script>
 <script src="./video-paper.js"></script>
-<script id="payload" type="application/json">{"works":[{"id":"P132","title":"ちいさなまるいほし","asset":"P132-game","coverKind":"game","playUrl":"https://chiisana-marui-hoshi.munazo.chatgpt.site/","period":"2026.12","items":[],"links":[],"placements":{"large":{"x":15,"y":1,"w":20,"h":27,"fit":"contain","zoom":1,"px":50,"py":50},"medium":{"x":6,"y":1,"w":20,"h":27,"fit":"contain","zoom":1,"px":50,"py":50},"small":{"x":2,"y":1,"w":14,"h":21,"fit":"contain","zoom":1,"px":50,"py":50}},"lead":"兄が描く絵本の世界を、ゲームの中でも歩き回れたらと思ってつくっている。","note":"たとえば「メダカのふり」。ひとりはメダカになって群れにまぎれる。もうひとりはサギになって、水面の上からその一匹を探す。同じ池でも、どちらで遊ぶかで見ているものが変わる。","role":"兄の絵本の世界をもとに、ゲームを企画・制作。","nearby":[{"id":"P131","title":"ムとマのロゴ"}]}],"images":{"i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
+<script id="payload" type="application/json">{"works":[{"id":"P132","title":"ちいさなまるいほし","asset":"P132-game","coverKind":"game","playUrl":"https://chiisana-marui-hoshi.munazo.chatgpt.site/?v=17","period":"2026.12","items":[],"links":[],"placements":{"large":{"x":15,"y":1,"w":20,"h":27,"fit":"contain","zoom":1,"px":50,"py":50},"medium":{"x":6,"y":1,"w":20,"h":27,"fit":"contain","zoom":1,"px":50,"py":50},"small":{"x":2,"y":1,"w":14,"h":21,"fit":"contain","zoom":1,"px":50,"py":50}},"lead":"兄が描く絵本の世界を、ゲームの中でも歩き回れたらと思ってつくっている。","note":"たとえば「メダカのふり」。ひとりはメダカになって群れにまぎれる。もうひとりはサギになって、水面の上からその一匹を探す。同じ池でも、どちらで遊ぶかで見ているものが変わる。","role":"兄の絵本の世界をもとに、ゲームを企画・制作。","nearby":[{"id":"P131","title":"ムとマのロゴ"}]}],"images":{"i85":"./work-media/i85.svg"},"logo":"i85","paper":{"cssPixels":17.196850393700785,"baseColumns":{"large":84,"medium":58,"small":22},"accents":{"large":[],"medium":[],"small":[]}}}</script>
 <script>
 const data = JSON.parse(document.querySelector('#payload').textContent);
 const projects = new Map(data.works.map(work=>[work.id,work]));
@@ -181,7 +182,7 @@ function alignDetailBoard() {
   }
 
   for (const figure of board.children) {
-    const media = figure.firstElementChild;
+    const media = figure.querySelector('.game-frame') || figure.firstElementChild;
     const width = media.getBoundingClientRect().width;
     let target = Math.min(525, Math.max(245, width * 0.58));
     if (media.classList.contains('game-frame')) target = Math.max(390, width * 1.35);
@@ -493,7 +494,7 @@ function detail(work) {
   if (work.coverKind === 'game') {
     board.setAttribute('aria-label',work.title+' 本編');
     const figure=node('figure','game-figure');
-    figure.append(gameFrame(work),gameArrow(work));
+    const full=gameArrow(work);full.textContent='全画面で遊ぶ ↗';figure.append(full,gameFrame(work));
     board.append(figure);
   }
   if (work.id === 'P131' && window.mountPortfolioLogo) {
