@@ -1,0 +1,57 @@
+#paper .spread-head{margin-bottom:clamp(14px,2.2cqw,32px)}
+.pl-sheet{display:grid;grid-template-columns:26fr 44fr 24fr;gap:3%;align-items:start;margin:0 0 2.8cqw}
+.pl-group{display:grid;min-width:0;gap:1cqw .65cqw;align-items:start}
+.pl-group h2{grid-column:1/-1;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(13px,1.35cqw,19px);letter-spacing:.045em;font-weight:600;line-height:1.5;margin:0 0 .45cqw}
+.pl-group h2 span{font:italic .86em Georgia,serif;display:inline-block;margin-right:.8em;padding:0 3px;background:linear-gradient(transparent 56%,var(--yellow) 56%)}
+.pl-study{grid-template-columns:1.78fr 1fr}
+.pl-study .blue-room,.pl-study .matrix,.pl-jump{grid-column:1/-1}
+.pl-sheet .piece img{box-shadow:none}
+.pl-study .matrix{mix-blend-mode:multiply}
+.pl-spiral{grid-template-columns:38fr 62fr;gap:1cqw 1.2cqw}
+.pl-spiral .cut{align-self:center}
+.pl-motion{position:relative;grid-column:1/-1}
+.pl-open,.pl-play{display:block;padding:0;border:0;background:none;color:var(--ink)}
+.pl-open{width:100%;cursor:zoom-in}
+.pl-motion video{object-fit:cover;width:100%;height:auto}
+.fold video{aspect-ratio:980/600;background:transparent}
+.fold{mix-blend-mode:multiply}
+.three video{aspect-ratio:5/8}
+.pl-play{display:grid;place-items:center;position:absolute;bottom:0;left:0;width:42px;height:42px}
+.pl-play::before{content:'';width:28px;height:28px;background:var(--yellow);border-radius:50%;grid-area:1/1}
+.pl-play::after{content:'';grid-area:1/1;border-inline:3px solid;width:9px;height:11px;box-sizing:border-box}
+.pl-play.stopped::after{width:0;height:0;margin-left:3px;border:6px solid transparent;border-right:0;border-left:9px solid var(--ink)}
+.pl-play:hover:before{background:white}
+.pl-jump{justify-self:start;display:inline-flex;align-items:center;color:var(--ink);text-underline-offset:5px;min-height:36px;font-size:clamp(12px,1.06cqw,15px);text-decoration:underline;text-decoration-thickness:1px}
+.pl-jump:hover{text-decoration-color:var(--yellow);text-decoration-thickness:4px}
+.pl-tail{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2.4cqw;flex-wrap:wrap}
+.pl-tail p{font:500 clamp(16px,1.9cqw,27px)/1.65 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.045em;margin:0}
+.pl-tail .pl-jump{text-decoration:none;background:linear-gradient(transparent 64%,var(--yellow) 64% 84%,transparent 84%)}
+.pl-screen{position:fixed;border:none;padding:0;background:var(--paper);max-height:96dvh;max-width:98vw}
+.pl-screen::backdrop{background:#101c32dc}
+.pl-screen video{display:block;width:96vw;max-width:1280px;max-height:92dvh;background:var(--paper)}
+.pl-archive{display:flex;gap:4px 24px;flex-wrap:wrap;margin-top:20px}
+@container(max-width:850px){
+ #paper .spread-head:not(:has(.pen-tools)){padding-bottom:0;min-height:110px}
+ .pl-group h2{font-size:12px;letter-spacing:0}
+ .pl-group h2 span{margin-right:5px}
+}
+@container(max-width:660px){
+ #paper .spread-head:not(:has(.pen-tools)){min-height:92px}
+ .pl-sheet{grid-template-columns:minmax(0,1fr);gap:24px;margin-bottom:24px}
+ .pl-group h2{font-size:16px;letter-spacing:.03em}
+ .pl-group h2 span{margin-right:12px}
+ .pl-group{gap:10px}
+ .pl-study{grid-template-columns:1fr 1fr;gap:6px}
+ .pl-study .desk{grid-column:1;grid-row:2}
+ .pl-study .blue-room{grid-column:2;grid-row:2}
+ .pl-study .matrix{grid-column:1/-1;margin-top:6px}
+ .pl-study .cage{display:none}
+ .pl-spiral{gap:12px}
+ .pl-jump{min-height:40px;font-size:13px}
+ .pl-tail{margin-bottom:25px;gap:6px}
+ .pl-tail p{font-size:clamp(15px,4.4cqw,21px);letter-spacing:0}
+ .pl-play{width:46px;height:46px}
+}
+.pl-photos{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr));margin:24px 0}
+.pl-photos img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+@container(max-width:660px){.pl-photos{grid-template-columns:1fr 1fr}}

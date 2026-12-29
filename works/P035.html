@@ -122,6 +122,8 @@
 
 </style>
 <link rel="icon" href="./identity/munakata-logo-straight.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./motion/spread.css">
+<link rel="stylesheet" href="./motion/pl/sheet.css">
 </head>
 <body data-project="P035">
 <main class="paper" id="paper"><div class="wrap">
@@ -454,7 +456,7 @@ function detail(work) {
     if(work.annotation?.[0]===i)fig.append(drawingMark(work.annotation[1]));
     board.append(fig);
   });
-  if(work.viewer || work.video) {
+  if(work.id!=='P035' && (work.viewer || work.video)) {
     const fig=node('figure','figure interactive');
     if(work.viewer) {
       const frame=node('iframe');
@@ -541,5 +543,7 @@ addEventListener('hashchange',route);
 new ResizeObserver(() => { placePublishedTiles(); queueDetailLayout(); }).observe(paper);
 route();
 </script>
+<script src="./motion/pict.js"></script>
+<script src="./motion/pl/sheet.js"></script>
 </body>
 </html>
