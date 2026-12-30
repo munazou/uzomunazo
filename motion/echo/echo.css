@@ -92,3 +92,9 @@
  .ec-text{margin-top:20px;font-size:15px}
  .ec-award{font-size:12px}
 }
+
+.ec-cut{margin:0 0 1.3em;color:#182d49}
+.ec-cut figcaption{font:500 clamp(15px,1.45cqw,21px)/1.78 "Yu Mincho","Hiragino Mincho ProN",serif;text-wrap:pretty}
+.ec-cut svg{display:block;width:100%;margin:12px auto 2px}
+.ec-cut small{display:block;font-size:clamp(10px,1cqw,13px);letter-spacing:.02em;text-align:right;color:#526075}
+.ec-cinema:has(.ec-hidden) .ec-carrier{visibility:hidden}
