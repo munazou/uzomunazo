@@ -98,3 +98,11 @@
 .ec-cut svg{display:block;width:100%;margin:12px auto 2px}
 .ec-cut small{display:block;font-size:clamp(10px,1cqw,13px);letter-spacing:.02em;text-align:right;color:#526075}
 .ec-cinema:has(.ec-hidden) .ec-carrier{visibility:hidden}
+
+.ec-side .ec-photos{grid-template-columns:1fr 1fr;gap:12px}
+.ec-side .ec-photos button,.ec-side .ec-photos button+button{width:100%;margin:0}
+.ec-photos button:first-child{grid-column:1/-1}
+.ec-photos button+button img{aspect-ratio:3/4}
+.ec-cinema:has(.ec-hidden) .ec-person{visibility:hidden}
+.ec-cut small{text-align:left}
+.ec-cut svg{margin-top:18px}
